@@ -12,6 +12,8 @@ import com.ibm.crypto.plus.provider.ock.NativeOCKAdapterNonFIPS;
 import java.nio.ByteBuffer;
 
 class FastJNIBuffer {
+    private static final byte[] ZEROS = new byte[256];
+
     private long pointer;
     private ByteBuffer byteBuffer;
     private int capacity;
@@ -35,7 +37,7 @@ class FastJNIBuffer {
 
     public void put(int index, byte[] src, int offset, int length) {
         if (index < 0 || length < 0 || length > capacity - index) {
-            throw new RuntimeException("Native array index out of bound.");
+            throw new IndexOutOfBoundsException("Native array index out of bound.");
         }
         if (src != null) {
             byteBuffer.put(index, src, offset, length);
@@ -44,7 +46,7 @@ class FastJNIBuffer {
 
     public void get(int index, byte[] dst, int offset, int length) {
         if (index < 0 || length < 0 || length > capacity - index) {
-            throw new RuntimeException("Native array index out of bound.");
+            throw new IndexOutOfBoundsException("Native array index out of bound.");
         }
         if (dst != null) {
             byteBuffer.get(index, dst, offset, length);
@@ -57,12 +59,15 @@ class FastJNIBuffer {
 
     public Runnable clearAction(int index, int length) {
         if (index < 0 || length < 0 || length > capacity - index) {
-            throw new RuntimeException("Native array index out of bound.");
+            throw new IndexOutOfBoundsException("Native array index out of bound.");
         }
         final ByteBuffer buffer = this.byteBuffer;
         return () -> {
-            if (length > 0) {
-                buffer.put(index, new byte[length], 0, length);
+            int done = 0;
+            while (done < length) {
+                int chunk = Math.min(length - done, ZEROS.length);
+                buffer.put(index + done, ZEROS, 0, chunk);
+                done += chunk;
             }
         };
     }

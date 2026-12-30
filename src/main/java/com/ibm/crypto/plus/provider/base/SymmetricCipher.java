@@ -37,7 +37,7 @@ public final class SymmetricCipher {
     private final PrimitiveWrapper.ByteArray reinitIVAndKey = new PrimitiveWrapper.ByteArray(null);
     // CBC Upgrade variables
     private int mode; // Mode used by z_kmc
-    private static final int PARAM_CAP = 128; // Capacity of the FastJNIBUffer
+    private static final int PARAM_CAP = 128; // Capacity of the FastJNIBuffer
     private static final int PARAM_TAIL_MAX = 16 + 32; // Max IV + AES key bytes at the buffer end
     private long paramPointer; // Pointer to memory that has the parameters/state keeping used by z_kmc
     private static long hardwareFunctionPtr = 0;
@@ -504,7 +504,7 @@ public final class SymmetricCipher {
             outLen = this.nativeInterface.z_kmc_native(input, inputOffset, output, outputOffset,
                     paramPointer, inputLen, mode);
         } finally {
-            if (copyOfInput != null) {
+            if ((copyOfInput != null) && encrypting) {
                 Arrays.fill(copyOfInput, (byte) 0x00);
             }
         }
@@ -612,8 +612,6 @@ public final class SymmetricCipher {
                         "Output buffer must be (at least) " + outLen + " bytes long");
             }
             System.arraycopy(tmpBuf, 0, output, outputOffset, outLen);
-        } catch (NativeException e) {
-            throw e;
         } finally {
             if ((copyOfInput != null) && encrypting) {
                 Arrays.fill(copyOfInput, (byte) 0x00);
@@ -679,7 +677,7 @@ public final class SymmetricCipher {
             outLen = this.nativeInterface.z_kmc_native(input, inputOffset, output, outputOffset,
                     paramPointer, inputLen, mode);
         } finally {
-            if (copyOfInput != null) {
+            if ((copyOfInput != null) && encrypting) {
                 Arrays.fill(copyOfInput, (byte) 0x00);
             }
             this.needsReinit = true;
